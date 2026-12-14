@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kuis Asuransi Syariah</title>
+<meta name="claude:search" content="Kuis pilihan ganda tentang asuransi syariah untuk siswa kelas X TKJ. Ada 10 soal, satu soal per layar, dengan penjelasan setelah menjawab dan skor di akhir. Tampilan cerah dan ramah HP, mirip aplikasi kuis belajar.">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#e8f7f3; --card:#ffffff; --ink:#173a40; --muted:#5b7a7e;
+  --teal:#0e9f8e; --teal-d:#0a7d70; --sun:#ffc93c; --line:#cfe8e2;
+  --ok:#1b9e5a; --ok-bg:#e0f6ea; --no:#e0483f; --no-bg:#fde8e6;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);
+  font-family:"Trebuchet MS","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  font-size:17px;line-height:1.5;display:flex;justify-content:center}
+.app{width:100%;max-width:560px;padding:20px 16px 32px;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700}
+.badge{background:var(--sun);color:#4a3600;padding:4px 12px;border-radius:999px;font-size:14px}
+.bar{height:12px;background:#fff;border:2px solid var(--line);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--teal);border-radius:999px;transition:width .35s}
+.card{background:var(--card);border-radius:22px;padding:22px 18px;box-shadow:0 6px 0 var(--line)}
+h1{font-size:28px;line-height:1.2;margin:0 0 10px}
+h2{font-size:20px;line-height:1.4;margin:0 0 18px}
+p{margin:0 0 12px}
+.muted{color:var(--muted)}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:inherit;
+  background:#fff;border:2px solid var(--line);border-radius:16px;padding:13px 14px;min-height:54px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--teal)}
+.opt:focus-visible,.btn:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.opt b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:15px}
+.opt.ok{background:var(--ok-bg);border-color:var(--ok)}
+.opt.ok b{background:var(--ok);color:#fff}
+.opt.no{background:var(--no-bg);border-color:var(--no)}
+.opt.no b{background:var(--no);color:#fff}
+.opt:disabled{cursor:default}
+.fb{margin-top:16px;border-radius:16px;padding:14px;animation:pop .25s}
+.fb.ok{background:var(--ok-bg);color:#0d5a33}
+.fb.no{background:var(--no-bg);color:#8a211b}
+.fb strong{display:block;font-size:18px;margin-bottom:4px}
+.btn{display:block;width:100%;margin-top:16px;font:inherit;font-weight:700;font-size:18px;color:#fff;
+  background:var(--teal);border:0;border-radius:16px;padding:15px;min-height:54px;cursor:pointer;box-shadow:0 4px 0 var(--teal-d)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--teal-d)}
+.score{font-size:64px;font-weight:800;color:var(--teal);line-height:1;margin:8px 0}
+.center{text-align:center}
+.hide{display:none}
+@keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fb{animation:none}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main class="app">
+
+  <section id="start" class="card center">
+    <div style="font-size:56px" aria-hidden="true">🛡️</div>
+    <h1>Kuis Asuransi Syariah</h1>
+    <p class="muted">10 soal pilihan ganda untuk siswa kelas X TKJ. Pilih satu jawaban, lalu baca penjelasannya.</p>
+    <button class="btn" id="mulai">Mulai kuis</button>
+  </section>
+
+  <section id="quiz" class="hide">
+    <div class="top"><span id="no">Soal 1 dari 10</span><span class="badge" id="sk">Skor 0</span></div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="10" id="pb"><i id="pi"></i></div>
+    <div class="card" style="margin-top:16px">
+      <h2 id="q"></h2>
+      <div class="opts" id="opts"></div>
+      <div id="fb" class="fb hide" role="status" aria-live="polite"></div>
+      <button class="btn hide" id="next">Lanjut</button>
+    </div>
+  </section>
+
+  <section id="end" class="card center hide">
+    <div style="font-size:56px" aria-hidden="true" id="emo">🎉</div>
+    <h1>Kuis selesai!</h1>
+    <div class="score"><span id="fs">0</span><span style="font-size:28px;color:var(--muted)">/10</span></div>
+    <p id="msg"></p>
+    <button class="btn" id="ulang">Ulangi</button>
+  </section>
+
+</main>
+<script>
+var DATA = [
+ {q:"Dalam bahasa Arab, asuransi syariah dikenal dengan istilah …",
+  o:["Takaful","Murabahah","Zakat","Ijarah"],a:0,
+  e:"Takaful berasal dari kata kafala yang berarti saling menanggung atau saling menjamin antar peserta."},
+ {q:"Prinsip utama asuransi syariah adalah …",
+  o:["Mencari keuntungan sebesar-besarnya","Ta’awun, yaitu tolong-menolong","Memindahkan semua risiko ke perusahaan","Menghindari semua jenis perlindungan"],a:1,
+  e:"Ta’awun artinya tolong-menolong. Para peserta saling membantu ketika ada yang tertimpa musibah."},
+ {q:"Dana yang disisihkan peserta untuk membantu peserta lain yang terkena musibah disebut …",
+  o:["Dana tabungan pribadi","Dana pinjaman bank","Dana tabarru’ (hibah)","Dana denda"],a:2,
+  e:"Dana tabarru’ adalah dana kebajikan yang diniatkan untuk saling membantu antar peserta."},
+ {q:"Manakah yang harus dihindari dalam asuransi syariah?",
+  o:["Tolong-menolong","Transparansi dana","Pengawasan oleh dewan syariah","Maysir (judi), gharar (ketidakjelasan), dan riba"],a:3,
+  e:"Asuransi syariah menjauhi maysir (untung-untungan seperti judi), gharar (ketidakjelasan), dan riba (bunga)."},
+ {q:"Lembaga yang mengawasi agar produk dan operasional asuransi syariah sesuai syariah adalah …",
+  o:["Dewan Pengawas Syariah (DPS)","Dewan Perwakilan Rakyat (DPR)","Badan Pusat Statistik (BPS)","Komite Sekolah"],a:0,
+  e:"Setiap perusahaan asuransi syariah memiliki DPS yang memastikan kegiatannya sesuai prinsip syariah."},
+ {q:"Perbedaan pokok dengan asuransi konvensional: asuransi syariah menggunakan prinsip …",
+  o:["Transfer of risk (risiko dipindahkan ke perusahaan)","Sharing of risk (risiko ditanggung bersama peserta)","Tidak ada risiko sama sekali","Risiko ditanggung satu orang"],a:1,
+  e:"Pada asuransi syariah risiko dibagi bersama antar peserta (sharing of risk), bukan dipindahkan ke perusahaan."},
+ {q:"Dana peserta asuransi syariah boleh diinvestasikan pada …",
+  o:["Perusahaan minuman keras","Bisnis perjudian","Sukuk dan saham syariah","Pinjaman berbunga"],a:2,
+  e:"Dana hanya boleh ditempatkan pada instrumen halal, misalnya sukuk, saham syariah, dan deposito syariah."},
+ {q:"Dalam akad wakalah bil ujrah, perusahaan asuransi berperan sebagai …",
+  o:["Penjamin yang memiliki dana peserta","Pembeli barang peserta","Pengelola dana yang menerima upah (ujrah)","Penerima hibah"],a:2,
+  e:"Perusahaan hanya menjadi wakil (pengelola) dana peserta dan mendapat imbalan berupa ujrah. Dana tabarru’ bukan milik perusahaan."},
+ {q:"Jika dana tabarru’ masih bersisa setelah klaim dibayar, sisanya disebut surplus underwriting. Surplus ini …",
+  o:["Menjadi milik pribadi pemegang saham sepenuhnya","Dibuang","Dibagikan sesuai akad yang disepakati, misalnya dikembalikan ke peserta","Dipakai untuk judi"],a:2,
+  e:"Surplus dikelola sesuai akad: dapat dikembalikan ke peserta, disimpan sebagai cadangan, atau dibagi dengan pengelola."},
+ {q:"Fatwa yang menjadi pedoman umum asuransi syariah di Indonesia dikeluarkan oleh …",
+  o:["Bank Dunia","Dewan Syariah Nasional MUI (DSN-MUI)","PBB","Kementerian Perhubungan"],a:1,
+  e:"DSN-MUI mengeluarkan Fatwa No. 21/DSN-MUI/X/2001 tentang Pedoman Umum Asuransi Syariah."}
+];
+var $=function(i){return document.getElementById(i)};
+var cur=0,score=0,locked=false,order=[];
+var L=["A","B","C","D"];
+
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function show(id){["start","quiz","end"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});window.scrollTo(0,0)}
+
+function render(){
+  var d=DATA[cur];locked=false;
+  $("no").textContent="Soal "+(cur+1)+" dari "+DATA.length;
+  $("sk").textContent="Skor "+score;
+  $("pi").style.width=(cur/DATA.length*100)+"%";
+  $("pb").setAttribute("aria-valuenow",cur);
+  $("q").textContent=d.q;
+  order=shuffle(d.o.map(function(t,i){return {t:t,c:i===d.a}}));
+  var box=$("opts");box.innerHTML="";
+  order.forEach(function(op,i){
+    var b=document.createElement("button");
+    b.className="opt";b.type="button";
+    b.innerHTML="<b>"+L[i]+"</b><span></span>";
+    b.lastChild.textContent=op.t;
+    b.onclick=function(){pick(i)};
+    box.appendChild(b);
+  });
+  $("fb").className="fb hide";
+  $("next").className="btn hide";
+  $("next").textContent=(cur===DATA.length-1)?"Lihat skor":"Lanjut";
+}
+
+function pick(i){
+  if(locked)return;locked=true;
+  var btns=$("opts").children,right=order[i].c;
+  for(var k=0;k<btns.length;k++){
+    btns[k].disabled=true;
+    if(order[k].c){btns[k].classList.add("ok");btns[k].firstChild.textContent="✓"}
+  }
+  if(!right){btns[i].classList.add("no");btns[i].firstChild.textContent="✗"}
+  else score++;
+  $("sk").textContent="Skor "+score;
+  var fb=$("fb");
+  fb.className="fb "+(right?"ok":"no");
+  fb.innerHTML="<strong></strong><span></span>";
+  fb.firstChild.textContent=right?"✓ Benar!":"✗ Belum tepat";
+  fb.lastChild.textContent=DATA[cur].e;
+  $("next").className="btn";
+  $("next").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+function finish(){
+  $("fs").textContent=score;
+  var m,e;
+  if(score===10){m="Sempurna! Kamu sudah paham asuransi syariah dengan sangat baik.";e="🏆"}
+  else if(score>=8){m="Hebat! Tinggal sedikit lagi untuk sempurna.";e="🎉"}
+  else if(score>=6){m="Bagus! Baca lagi penjelasan soal yang salah, lalu coba ulangi.";e="👍"}
+  else{m="Jangan menyerah. Pelajari materinya lagi, lalu coba kuis ini sekali lagi.";e="💪"}
+  $("msg").textContent=m;$("emo").textContent=e;
+  show("end");
+}
+
+$("mulai").onclick=function(){cur=0;score=0;show("quiz");render()};
+$("next").onclick=function(){cur++;if(cur>=DATA.length)finish();else render()};
+$("ulang").onclick=function(){cur=0;score=0;show("quiz");render()};
+</script>
+</body>
+</html>
